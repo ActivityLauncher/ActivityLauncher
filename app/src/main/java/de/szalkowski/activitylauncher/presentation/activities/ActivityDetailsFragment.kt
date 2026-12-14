@@ -11,7 +11,7 @@ import android.view.ViewGroup
 import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.os.bundleOf
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
@@ -343,10 +343,10 @@ class ActivityDetailsFragment : Fragment() {
     private fun updateFavoriteUI(isFavorite: Boolean) {
         if (isFavorite) {
             binding.btFavorite.setText(R.string.context_action_favorite_remove)
-            binding.btFavorite.icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite)
+            binding.btFavorite.icon = AppCompatResources.getDrawable(requireContext(), R.drawable.ic_favorite)
         } else {
             binding.btFavorite.setText(R.string.context_action_favorite_add)
-            binding.btFavorite.icon = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_border)
+            binding.btFavorite.icon = AppCompatResources.getDrawable(requireContext(), R.drawable.ic_favorite_border)
         }
     }
 

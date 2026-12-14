@@ -7,16 +7,17 @@ import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.drawable.ColorDrawable
-import androidx.core.content.ContextCompat
+import android.graphics.drawable.Drawable
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.DrawableCompat
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import de.szalkowski.activitylauncher.R
 
 abstract class SwipeToDeleteCallback(context: Context) : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
-    private val deleteIcon = ContextCompat.getDrawable(context, R.drawable.ic_delete)!!
-    private val intrinsicWidth = deleteIcon.intrinsicWidth
-    private val intrinsicHeight = deleteIcon.intrinsicHeight
+    private val deleteIcon: Drawable? = AppCompatResources.getDrawable(context, R.drawable.ic_delete)
+    private val intrinsicWidth = deleteIcon?.intrinsicWidth ?: 0
+    private val intrinsicHeight = deleteIcon?.intrinsicHeight ?: 0
     private val background = ColorDrawable()
     private val backgroundColor = Color.parseColor("#f44336")
     private val clearPaint = Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
@@ -51,25 +52,26 @@ abstract class SwipeToDeleteCallback(context: Context) : ItemTouchHelper.SimpleC
         }
         background.draw(c)
 
-        // Calculate position of delete icon
-        val deleteIconTop = itemView.top + (itemHeight - intrinsicHeight) / 2
-        val deleteIconMargin = (itemHeight - intrinsicHeight) / 2
-        val deleteIconLeft: Int
-        val deleteIconRight: Int
-        val deleteIconBottom = deleteIconTop + intrinsicHeight
+        // Draw the delete icon when it could be loaded on this platform
+        deleteIcon?.let { icon ->
+            val deleteIconTop = itemView.top + (itemHeight - intrinsicHeight) / 2
+            val deleteIconMargin = (itemHeight - intrinsicHeight) / 2
+            val deleteIconLeft: Int
+            val deleteIconRight: Int
+            val deleteIconBottom = deleteIconTop + intrinsicHeight
 
-        if (dX > 0) { // Swiping to the right
-            deleteIconLeft = itemView.left + deleteIconMargin
-            deleteIconRight = itemView.left + deleteIconMargin + intrinsicWidth
-        } else { // Swiping to the left
-            deleteIconLeft = itemView.right - deleteIconMargin - intrinsicWidth
-            deleteIconRight = itemView.right - deleteIconMargin
+            if (dX > 0) { // Swiping to the right
+                deleteIconLeft = itemView.left + deleteIconMargin
+                deleteIconRight = itemView.left + deleteIconMargin + intrinsicWidth
+            } else { // Swiping to the left
+                deleteIconLeft = itemView.right - deleteIconMargin - intrinsicWidth
+                deleteIconRight = itemView.right - deleteIconMargin
+            }
+
+            icon.setBounds(deleteIconLeft, deleteIconTop, deleteIconRight, deleteIconBottom)
+            DrawableCompat.setTint(icon, Color.WHITE)
+            icon.draw(c)
         }
-
-        // Draw the delete icon
-        deleteIcon.setBounds(deleteIconLeft, deleteIconTop, deleteIconRight, deleteIconBottom)
-        DrawableCompat.setTint(deleteIcon, Color.WHITE)
-        deleteIcon.draw(c)
 
         super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
     }

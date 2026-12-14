@@ -27,7 +27,9 @@ android {
         versionCode = 20502
         versionName = "2.5.1"
 
-        vectorDrawables.useSupportLibrary = true
+        // Generate PNG fallbacks for API < 21 at build time (never committed).
+        // Code paths load vectors through AppCompatResources for extra safety.
+        vectorDrawables.useSupportLibrary = false
         testInstrumentationRunner = "de.szalkowski.activitylauncher.HiltTestRunner"
     }
     testBuildType = "debug"
@@ -106,6 +108,11 @@ android {
         resValues = true
     }
     testOptions { unitTests.isReturnDefaultValues = true }
+    lint {
+        // AGP generates PNG fallbacks for API < 21, so app:srcCompat is safe without
+        // the support library.
+        disable += "VectorDrawableCompat"
+    }
 }
 
 ksp { arg("room.generateKotlin", "true") }
