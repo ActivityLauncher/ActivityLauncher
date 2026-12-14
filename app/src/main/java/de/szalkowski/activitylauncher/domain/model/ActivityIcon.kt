@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Parcel
 import android.os.Parcelable
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.IconCompat
@@ -158,7 +159,7 @@ sealed class ActivityIcon : Parcelable {
 
         override fun loadDrawable(context: Context): Drawable? {
             return if (packageName == context.packageName) {
-                ContextCompat.getDrawable(context, resId)
+                AppCompatResources.getDrawable(context, resId)
             } else {
                 runCatching {
                     val res = context.packageManager.getResourcesForApplication(packageName)
