@@ -270,7 +270,7 @@ class ShortcutFlowTest {
 
         ActivityScenario.launch<ShortcutActivity>(intent).use {
             val captor = argumentCaptor<LaunchRequest>()
-            verify(activityLauncher).launchActivity(captor.capture())
+            verify(activityLauncher).launchActivity(captor.capture(), anyOrNull())
             assertEquals(componentName, captor.firstValue.intent.component)
         }
     }

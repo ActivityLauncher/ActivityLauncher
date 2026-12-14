@@ -3,6 +3,7 @@ package de.szalkowski.activitylauncher.data.launcher
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.pm.ResolveInfo
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -134,12 +135,27 @@ class ProxyImplTest {
 
     @Test
     fun testHasMultipleHandlers() {
-        val resolveInfo = mock<ResolveInfo>()
-        whenever(packageManager.queryIntentActivities(any(), any<Int>())).thenReturn(listOf(resolveInfo, resolveInfo))
+        val firstHandler =
+            ResolveInfo().apply {
+                activityInfo =
+                    ActivityInfo().apply {
+                        packageName = "com.test"
+                        name = "FirstActivity"
+                    }
+            }
+        val secondHandler =
+            ResolveInfo().apply {
+                activityInfo =
+                    ActivityInfo().apply {
+                        packageName = "com.test"
+                        name = "SecondActivity"
+                    }
+            }
+        whenever(packageManager.queryIntentActivities(any(), any<Int>())).thenReturn(listOf(firstHandler, secondHandler))
 
         assertTrue(proxy.hasMultipleHandlers())
 
-        whenever(packageManager.queryIntentActivities(any(), any<Int>())).thenReturn(listOf(resolveInfo))
+        whenever(packageManager.queryIntentActivities(any(), any<Int>())).thenReturn(listOf(firstHandler))
         assertFalse(proxy.hasMultipleHandlers())
     }
 }

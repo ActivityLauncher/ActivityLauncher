@@ -1,6 +1,5 @@
 package de.szalkowski.activitylauncher
 
-import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.pm.PermissionInfo
@@ -36,6 +35,10 @@ class PermissionManifestTest {
         // Exactly one distribution declares permissions in a given APK.
         assertEquals(1, declaredNames.size)
         val namespace = declaredNames.single().name.substringBeforeLast(".permission.")
+        val activities =
+            packageManager.getPackageInfo(context.packageName, PackageManager.GET_ACTIVITIES)
+                .activities
+                .orEmpty()
 
         listOf("CREATE_SHORTCUT" to "CreateShortcutActivity", "LAUNCH_ACTIVITY" to "LaunchActivity")
             .forEach { (capability, alias) ->
@@ -48,10 +51,7 @@ class PermissionManifestTest {
                 )
                 assertEquals(
                     permissionName,
-                    packageManager.getActivityInfo(
-                        ComponentName(context.packageName, "${context.packageName}.$alias"),
-                        0,
-                    ).permission,
+                    activities.single { it.name.endsWith(".$alias") }.permission,
                 )
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
