@@ -1,5 +1,5 @@
 package de.szalkowski.activitylauncher.app
 
-import android.app.Application
+import androidx.multidex.MultiDexApplication
 
-open class ActivityLauncherBaseApp : Application()
+open class ActivityLauncherBaseApp : MultiDexApplication()
