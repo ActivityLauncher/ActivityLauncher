@@ -92,7 +92,9 @@ interface RecentDao {
     @Query("DELETE FROM recents WHERE packageName = :packageName AND className = :className")
     suspend fun deleteByComponent(packageName: String, className: String): Int
 
-    @Query("DELETE FROM recents WHERE (packageName, className) NOT IN (SELECT packageName, className FROM recents ORDER BY timestamp DESC LIMIT :limit)")
+    // Row-value syntax `(a, b) NOT IN (...)` needs SQLite 3.15+ (Android 8.0+).
+    // Using rowid keeps the same behaviour on API 16-25.
+    @Query("DELETE FROM recents WHERE rowid NOT IN (SELECT rowid FROM recents ORDER BY timestamp DESC LIMIT :limit)")
     suspend fun trim(limit: Int): Int
 }
 
